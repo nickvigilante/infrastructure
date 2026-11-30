@@ -166,6 +166,29 @@ Once available:
 - Update this repo's top-level `README.md` context overview to list `github/` alongside
   `cloudflare/`, `coder/`, `homelab/`.
 
+### Chunk G: reuben-ssg onboarding
+
+The reuben-ssg organization (Reuben, its docs, benchmarks and org profile) joins as a third
+provider alias, `reuben`, with the same module and the same audited per-user bypass as the
+personal repos.
+
+Blocked on you, before the first plan: install the existing GitHub App on the `reuben-ssg` org,
+then set its installation ID as the `TF_GITHUB_APP_INSTALLATION_ID_REUBEN` CI secret and as
+`TF_VAR_github_app_installation_id_reuben` locally. Unlike klavyn, the variable has no default:
+the repo files use the provider from the start, so a missing ID should fail loudly.
+
+- `github/repo_reuben_{reuben,docs,benchmarks,dotgithub}.tf` adopt the four repos with `import`
+  blocks. `reuben` also adopts its hand-made `main` ruleset (`ci-ok`, strict), replacing its
+  repository-admin bypass with the per-user one.
+- `benchmarks` adds a `results` ruleset (no deletion, no force-push): its bench workflow
+  publishes datasets to that branch through GitHub's API, which signs the commits, so `main`
+  needs no bot exception and the all-branches signed-commits ruleset covers `results` too.
+- `github/reuben.tf` sets the org's Actions defaults to read-only tokens and no PR approval by
+  workflows, per the klavyn reasoning below. Every reuben-ssg workflow that needs write access
+  already asks for it in its own `permissions:` block.
+- The first apply also moves the four repos onto `repo_defaults`: no merge commits, branches
+  deleted on merge, auto-merge on, and wikis and projects off.
+
 ______________________________________________________________________
 
 ## Decisions worth noting

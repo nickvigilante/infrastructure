@@ -34,3 +34,15 @@ variable "github_app_installation_id_klavyn" {
   sensitive   = true
   default     = ""
 }
+
+variable "github_owner_reuben" {
+  description = "The reuben-ssg GitHub organization this context manages repos for."
+  type        = string
+  default     = "reuben-ssg"
+}
+
+variable "github_app_installation_id_reuben" {
+  description = "GitHub App installation ID for the reuben-ssg org installation. Required: the repo_reuben_*.tf files use this provider, so plan and apply fail until the App is installed on reuben-ssg and this is set."
+  type        = string
+  sensitive   = true
+}
