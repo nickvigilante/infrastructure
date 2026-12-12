@@ -2,7 +2,7 @@
 
 OpenTofu context for home-lab infrastructure that lives outside the k3s cluster:
 
-- **Tailscale** — tailnet Global Nameserver (gandalf at `100.92.2.25`), MagicDNS toggle.
+- **Tailscale** — tailnet Global Nameserver (gandalf at `100.71.63.31`), MagicDNS toggle.
 - **GitHub** — repository settings + branch protection for every public repo under `nickvigilante/`, plus the Actions secrets the CI plan workflow needs.
 
 Everything inside the k3s cluster (Helm releases, PVs, Secrets) is managed by Helm + raw YAML under `~/homelab/k8s/` on gandalf — **not** by Tofu.
@@ -78,7 +78,7 @@ The workflow init's against the Storj state, plans, and (if not dry-run) applies
 
 ## Importing existing resources on first apply
 
-Tailnet DNS settings are singleton — Tofu manages a single resource that overwrites whatever's in the admin UI. No import needed; the first `tofu apply` will replace the current Global Nameserver setting with whatever's in `tailscale.tf` (currently the same `100.92.2.25` you already set manually).
+Tailnet DNS settings are singleton — Tofu manages a single resource that overwrites whatever's in the admin UI. No import needed; the first `tofu apply` will replace the current Global Nameserver setting with `var.homelab_dns_nameserver_ip` (gandalf's tailnet address, `100.71.63.31` by default).
 
 ## Adding a new repo
 

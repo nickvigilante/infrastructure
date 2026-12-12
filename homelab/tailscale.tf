@@ -1,7 +1,8 @@
 # Tailnet DNS — Global Nameserver(s) for the tailnet.
 # Devices that accept Tailscale DNS will forward all non-MagicDNS queries here.
-# Pi-hole on gandalf handles ad-blocking + local DNS records (pi.hole,
-# jellyfin.home, vigilan.tube).
+# Pi-hole on gandalf handles ad-blocking and local DNS records (pi.hole,
+# the *.vigihome.net wildcard). The k3s nodes opt out with
+# --accept-dns=false so they never depend on Pi-hole themselves.
 resource "tailscale_dns_nameservers" "global" {
   nameservers = [
     var.homelab_dns_nameserver_ip,
@@ -17,16 +18,17 @@ resource "tailscale_dns_preferences" "main" {
 
 # Tailnet policy file.
 #
-# Two ACL rules: (1) tailnet members reach homelab-tagged servers on any
-# port — that's how you reach Jellyfin/Pi-hole/Uptime Kuma on gandalf from
-# your laptop or phone over Tailscale; (2) homelab-tagged servers reach
-# each other for intra-cluster traffic (k3s agent join, kubelet, etc.).
+# The core rules: tailnet members reach homelab-tagged servers on any port
+# (how a laptop or phone reaches services on gandalf), and homelab-tagged
+# servers reach each other for intra-cluster traffic (k3s agent join,
+# kubelet, etc.). The rest are commented where they're defined.
 #
 # No `*:*` allow-all rule. A device that isn't tagged `tag:homelab` and
 # isn't a tailnet member can't reach anything on the homelab side. New
-# servers added later need both: (a) `sudo tailscale up
-# --advertise-tags=tag:homelab` and (b) an entry in `tagOwners` if a new
-# tag is introduced.
+# servers added later need: (a) `sudo tailscale up
+# --advertise-tags=tag:homelab`, (b) an entry in `tagOwners` if a new tag
+# is introduced, and (c) a Tailnet Lock signature from a signing node, or
+# they join but can't reach any peer.
 resource "tailscale_acl" "main" {
   acl = jsonencode({
     tagOwners = {
